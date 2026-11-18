@@ -1,25 +1,34 @@
 # Experimental Features
 
-## About the init system
 
-ElecSolver provides an init system feature that allows for users to obtain the inital condition of the electric system right when the simulation starts.
 
-This feature is essential when assessing the capacity of the system's reponse to a threshold input signal. But some configurations make the circuit not able to answer a threshold input:
+ElecSolver provides an init system feature that allows users to obtain the initial condition of the electric system when the simulation starts.
+
+This feature is essential when assessing the system's response to a threshold input signal. However, some configurations prevent the circuit from responding to a threshold input:
 
 - A voltage source with capacitance connected to its terminals.
 - Inductances that, if disconnected from the circuit, split the current source terminals from one another
 
-In these cases, the init system is not defined and the system can only answer to differentiable inputs.
+In these cases, the init system is not defined, and the system can only respond to differentiable inputs.
 
-When these conditions are not met the system can answer to a threshold input.
+When these conditions are not met, the system can respond to a threshold input, and you may use the initial-condition system to obtain a suitable starting point for the simulation.
 
-When it is working the init system provides the solution at time $t=0+$. However, this feature does not always work:
+## About the init system
 
-- It fails when having two capacitances in parallel in the system
-- It fails when having an inductance that is connected to a dead end in the circuit.
-- It fails when there are multiple inductances connected in series
+When the circuit allows a threshold input, you may use the initial-condition system to obtain the starting point for the simulation.
+```python
+# After the system is built
+S_i, b = elec_sys.get_init_system()
+# Solve the initial-condition system for the starting point of the simulation
+sol = spsolve(S_i.tocsr(), b)
+```
+However, this feature does not always work:
 
-To circumvent these limitations we provided a workaround by providing a robust init system that can handle these special cases more effectively. Should your init system fail under the standard conditions, the robust init system can be used as an alternative.
+- It fails when there are two capacitances in parallel in the system.
+- It fails when an inductance is connected to a dead end in the circuit.
+- It fails when multiple inductances are connected in series.
+
+To circumvent these limitations, we provide a robust init system that can handle these special cases more effectively. If the standard init system fails, the robust init system can be used as an alternative.
 
 ## About the robust init system
 
@@ -27,7 +36,14 @@ The robust init system does not provide a physical solution at $t=0+$ in the sam
 
 It is important to note that while the robust init system increases the range of circuits that can be simulated, a user should not rely on its solution as a substitute for the physically accurate initial conditions provided by the standard init system.
 
-In a few words **do not take the result of the robust init system in your simulation as the first time step solution**. Try to use the standard init system whenever possible which is more physically sound.
+In short, **do not use the result of the robust init system as the first time-step solution in your simulation**. Try to use the standard init system whenever possible, as it is more physically sound.
+
+You can use it very similarly to the standard init system by calling `get_robust_init_system()` after building the system:
+
+```python
+S_i_robust,b = elec_sys.get_robust_init_system()
+sol = spsolve(S_i_robust.tocsr(),b)
+```
 
 We are still trying to unify both solutions into a single coherent framework that can handle a wider range of initial conditions while maintaining physical accuracy.
 

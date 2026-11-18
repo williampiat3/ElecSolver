@@ -16,7 +16,7 @@ $$f_{\text{ElecSolver}}(R,C,L,M,I,V,G) = (S,b)$$
 
 It is then up to the user to choose the solver they want for solving the system $Sx=b$ and to manage the time iterations if needed for temporal problems.
 
-The main goal of `ElecSolver` is to provide a friendly Python interface for simulating and optimizing analog electric systems. While suitable for small circuit simulations, its strength lies in its scalability: it is able to build linear systems with millions of nodes and components.
+The main goal of `ElecSolver` is to provide a friendly Python interface for simulating and optimizing analog electric systems. While suitable for small circuit simulations, its strength lies in its scalability: it is able to build linear systems with millions of nodes and components. On top of that, the fact that `ElecSolver` exposes the systems explicitly allows users to couple the system's response with external models, such as thermal or mechanical models, for multiphysics simulations.
 
 
 !!! tip
@@ -29,6 +29,7 @@ The main goal of `ElecSolver` is to provide a friendly Python interface for simu
     - Deal with lonely nodes and lonely edges in the electric graph when the problem is still well posed.
     - Have minimal dependencies to simplify installation and usage (only SciPy and NumPy).
     - Allow backpropagation of gradients through the system for optimization purposes.
+    - Expose the system to the user for leaving room to use custom solver or integrate in multiphysics simulations.
 
 !!! warning
 
@@ -77,3 +78,10 @@ Then presents extra features:
 - [Extra uses: Hydraulic or Thermal system modeling](extra-uses-hydraulic-or-thermal-system-modeling.md)
 - [Netlist import feature](netlist-import-feature.md)
 - [Experimental features](experimental-features.md)
+
+
+## Compared to other tools
+
+ElecSolver has deliberately focused on scalability, memory efficiency, performance (as much as NumPy allows), and integrability. A deliberate design choice has been made to ignore non-linear components for simplicity and performance. It is more a research-focused tool than a general-purpose circuit simulator, but when coupled to a massively parallel solver, it can outperform traditional circuit simulators on large-scale linear systems. See, for instance, the performance comparison charts for PySpice/ngspice, akhab, and ElecSolver (+ SciPy SpLU) on a [Telegrapher's equation](https://en.wikipedia.org/wiki/Telegrapher%27s_equations) with an increasing number of ladders:
+![Benchmark comparison of ElecSolver with PySpice and akhab](./img/summary_ladder_local.png)
+The bigger the system, the more ElecSolver's scalability and performance advantages become apparent compared to traditional circuit simulators. Only `ElecSolver` makes it to the largest system sizes in the benchmark.

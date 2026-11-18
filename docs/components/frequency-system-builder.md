@@ -1,6 +1,10 @@
 # FrequencySystemBuilder
 
-This class handles **frequency-domain** analysis of linear electric systems.
+This class handles **frequency-domain** analysis of linear electric systems. It takes the impedance graph as input (edges and complex values) and outputs the complex linear system `(S, rhs)`. One simply needs to solve the resulting system with an appropriate complex solver:
+
+$$
+Sx = \mathrm{rhs}
+$$
 
 ## Features
 
@@ -13,6 +17,11 @@ This class handles **frequency-domain** analysis of linear electric systems.
 !!! tip
 
     Some solvers do not support complex-valued systems. Use `cast_complex_system_in_real_system` from `utils.py` to convert an `n`-dimensional complex system into a `2n`-dimensional real system.
+
+!!! note
+
+    The FrequencySystemBuilder takes arbitrary complex impedances and mutuals. It is more flexible than the TemporalSystemBuilder, which has a limited set of supported components. However, if you want to perform AC sweep analysis, you will need to rebuild the system for each frequency point.
+    If you have only R, L, and C components, along with inductive and resistive mutuals, you might prefer using the TemporalSystemBuilder, which splits the order 0 and derivative parts of the system explicitly. The AC sweep can then be performed more efficiently without rebuilding the system for each frequency point. See the `freq_simulation` function in `tests/test_temporal_system.py` for an example.
 
 ## Example
 

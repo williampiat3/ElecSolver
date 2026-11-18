@@ -58,5 +58,5 @@ pressure_node = 0
 potentials = solution.potentials - solution.potentials[pressure_node] + pressure_input
 
 print("Pressures in the system:", potentials)
-print("Flow rate through the system", solution.intensities_sources[0])
+print("Flow rate through the system:", solution.intensities_sources[0])
 ```

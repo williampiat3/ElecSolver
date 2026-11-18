@@ -1,6 +1,26 @@
 # TemporalSystemBuilder
 
-This class models **time-dependent** systems using resistors, capacitors, coils, and mutuals.
+This class models **time-dependent** systems using resistors, capacitors, coils, and mutuals. Unlike the `FrequencySystemBuilder`, it explicitly separates the order 0 and derivative parts of the system. Given the resistive, capacitive, and inductive components, it constructs the corresponding linear system ($S_1$, $S_2$, rhs) for time evolution:
+
+$$
+S_2\dot{x} + S_1x = \mathrm{rhs}
+$$
+
+The system is subject to the initial condition $x(0) = x_0$.
+
+The initial condition can be computed by solving the initial-condition system $S_i x_0 = b$ if the system allows it. See [Experimental Features](../experimental-features.md) for more details. Otherwise, you will need to provide it yourself.
+
+You may then use the integration scheme of your choice to simulate the system's time evolution.
+In all examples provided in the tests we use, for simplicity and stability, the implicit Euler scheme for time integration:
+
+$$
+(S_2 + dt S_1) x_{n+1} = S_2 x_n + dt \mathrm{rhs}
+$$
+
+Note that the user is free to choose any integration scheme that suits their needs.
+
+!!! note
+    Should you need to make an AC sweep study the `TemporalSystemBuilder` is well-suited since it splits the system into the derivative ($S_2$) and algebraic part ($S_1$) explicitly. You may directly make the study on $S(\omega) = S_1 + j\omega S_2$ for different frequencies $\omega$ without having to reconstruct the system for each frequency (as the `FrequencySystemBuilder` would require).
 
 ## Features
 
