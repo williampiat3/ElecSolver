@@ -1,6 +1,6 @@
 import numpy as np
 from scipy.sparse.linalg import spsolve
-from scipy.sparse import coo_matrix
+from scipy.sparse import coo_array
 from ElecSolver import TemporalSystemBuilder
 from ElecSolver.utils import build_big_temporal_system
 from mumps import Context
@@ -33,10 +33,10 @@ def test_temporal():
 
     S1,S2,S_i = elec_sys.S1,elec_sys.S2,elec_sys.S_init
     rhs = elec_sys.rhs
-    S1 = coo_matrix(S1,shape=(10,10))
-    S2 = coo_matrix(S2,shape=(10,10))
+    S1 = coo_array(S1,shape=(10,10))
+    S2 = coo_array(S2,shape=(10,10))
 
-    S_i = coo_matrix(S_i)
+    S_i = coo_array(S_i)
     b = np.zeros(S_i.shape[0])
     b[rhs[1][0]]=rhs[0]
 
@@ -96,10 +96,10 @@ def test_temporal2():
     S1,S2,S_i = elec_sys.S1,elec_sys.S2,elec_sys.S_init
     rhs = elec_sys.rhs
 
-    S1 = coo_matrix(S1,shape=(10,10))
-    S2 = coo_matrix(S2,shape=(10,10))
+    S1 = coo_array(S1,shape=(10,10))
+    S2 = coo_array(S2,shape=(10,10))
 
-    S_i = coo_matrix(S_i)
+    S_i = coo_array(S_i)
 
     b = np.zeros(S_i.shape[0])
     b[rhs[1][0]]=rhs[0]
@@ -269,7 +269,7 @@ def test_big_grid():
 
 
     currents_coil,currents_res,currents_capa,voltages,_  = electric_sys.build_intensity_and_voltage_from_vector(sol)
-    intensities_sparse = coo_matrix((np.concatenate([currents_coil,currents_res],axis=0),(np.concatenate([coords_coil[0],coords_res[0]],axis=0),np.concatenate([coords_coil[1],coords_res[1]],axis=0))),shape=(size**2,size**2))
+    intensities_sparse = coo_array((np.concatenate([currents_coil,currents_res],axis=0),(np.concatenate([coords_coil[0],coords_res[0]],axis=0),np.concatenate([coords_coil[1],coords_res[1]],axis=0))),shape=(size**2,size**2))
     intensities_sparse = intensities_sparse - intensities_sparse.T
 
     graph =  nx.from_scipy_sparse_array(intensities_sparse)

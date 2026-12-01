@@ -1,5 +1,5 @@
 import numpy as np
-from scipy.sparse import coo_matrix, block_diag, coo_array
+from scipy.sparse import block_diag, coo_array
 from .utils import SolutionTemporal,GradientsParametersTemporal,compute_graph_components,get_roots
 import warnings
 
@@ -138,7 +138,7 @@ class TemporalSystemBuilder():
         unique_coords = np.unique(self.all_coords,axis=1)
         sym_graph = np.concatenate((unique_coords,np.stack((unique_coords[1],unique_coords[0]),axis=0)),axis=1)
         links = np.ones(sym_graph.shape[1])
-        graph =  nx.from_scipy_sparse_array(coo_matrix((links,(sym_graph[0],sym_graph[1]))))
+        graph =  nx.from_scipy_sparse_array(coo_array((links,(sym_graph[0],sym_graph[1]))))
         return graph
 
 
@@ -444,13 +444,13 @@ class TemporalSystemBuilder():
 
         Returns
         -------
-        sys : scipy.sparse.coo_matrix, shape (n, n)
+        sys : scipy.sparse.coo_array, shape (n, n)
             Initial-condition system matrix.
         rhs : scipy.sparse.coo_array or numpy.ndarray, shape (n,)
             Right-hand side of the system.
         """
         size = self.number_intensities+self.size
-        sys = coo_matrix(self.S_init,shape=(size,size))
+        sys = coo_array(self.S_init,shape=(size,size))
         if sparse_rhs:
             (data_rhs,(nodes,)) = self.rhs
             rhs = coo_array((data_rhs,(nodes,)),shape=(size,))
@@ -474,7 +474,7 @@ class TemporalSystemBuilder():
             - to make sure the merged nodes have same potential (really needed?)
         Returns
         -------
-        sys : scipy.sparse.coo_matrix, shape (n, n)
+        sys : scipy.sparse.coo_array, shape (n, n)
             Robust initial-condition system matrix.
         rhs : scipy.sparse.coo_array or numpy.ndarray, shape (n,)
             Right-hand side of the robust initial system.
@@ -589,7 +589,7 @@ class TemporalSystemBuilder():
         i_s = i_s.astype(int)
 
         size = self.number_intensities+self.size
-        sys = coo_matrix((data,(i_s,j_s)),shape=(size,size))
+        sys = coo_array((data,(i_s,j_s)),shape=(size,size))
         if sparse_rhs:
             rhs = coo_array((data_rhs,(i_rhs,)),shape=(size,))
             rhs.sum_duplicates()
@@ -611,17 +611,17 @@ class TemporalSystemBuilder():
 
         Returns
         -------
-        sys1 : scipy.sparse.coo_matrix, shape (n, n)
+        sys1 : scipy.sparse.coo_array, shape (n, n)
             Real part of the system.
-        sys2 : scipy.sparse.coo_matrix, shape (n, n)
+        sys2 : scipy.sparse.coo_array, shape (n, n)
             Derivative part of the system. For frequency studies, multiply it
             by ``1j * omega``.
         rhs : scipy.sparse.coo_array or numpy.ndarray, shape (n,)
             Right-hand side of the system.
         """
         size = self.number_intensities+self.size
-        sys1 = coo_matrix(self.S1,shape=(size,size))
-        sys2 = coo_matrix(self.S2,shape=(size,size))
+        sys1 = coo_array(self.S1,shape=(size,size))
+        sys2 = coo_array(self.S2,shape=(size,size))
         if sparse_rhs:
             (data_rhs,(nodes,)) = self.rhs
             rhs = coo_array((data_rhs,(nodes,)),shape=(size,))
@@ -718,7 +718,7 @@ class TemporalSystemBuilder():
 
         Returns
         -------
-        sys : scipy.sparse.coo_matrix, shape (n, n)
+        sys : scipy.sparse.coo_array, shape (n, n)
             Complex system for frequency studies.
         rhs : scipy.sparse.coo_array or numpy.ndarray, shape (n,)
             Right-hand side of the system.

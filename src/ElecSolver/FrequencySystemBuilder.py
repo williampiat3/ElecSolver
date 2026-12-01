@@ -1,5 +1,5 @@
 import numpy as np
-from scipy.sparse import coo_matrix,coo_array
+from scipy.sparse import coo_array
 from .utils import SolutionFrequency,GradientsParametersFrequency,compute_graph_components
 import warnings
 
@@ -267,14 +267,14 @@ class FrequencySystemBuilder():
 
         Returns
         -------
-        sys : scipy.sparse.coo_matrix, shape (n, n)
+        sys : scipy.sparse.coo_array, shape (n, n)
             Linear system to solve.
         rhs : scipy.sparse.coo_array or numpy.ndarray, shape (n,)
             Right-hand side of the system.
         """
         size = self.number_intensities+self.size
         (data_rhs,(nodes,)) = self.rhs
-        sys = coo_matrix(self.system,shape=(size,size))
+        sys = coo_array(self.system,shape=(size,size))
         if sparse_rhs:
             (data_rhs,(nodes,)) = self.rhs
             rhs = coo_array((data_rhs,(nodes,)),shape=(size,))

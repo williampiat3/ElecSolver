@@ -1,6 +1,6 @@
 import numpy as np
 from scipy.sparse.linalg import spsolve
-from scipy.sparse import coo_matrix
+from scipy.sparse import coo_array
 from ElecSolver import FrequencySystemBuilder
 
 
@@ -84,7 +84,7 @@ def test_res_grid():
     sys,b = electric_sys.get_system()
     sol = spsolve(sys.tocsr(),b)
     intensities,voltages,_ = electric_sys.build_intensity_and_voltage_from_vector(sol)
-    intensities_sparse = coo_matrix((intensities,(impedence_coords[0],impedence_coords[1])),shape=(49,49))
+    intensities_sparse = coo_array((intensities,(impedence_coords[0],impedence_coords[1])),shape=(49,49))
     intensities_sparse = intensities_sparse - intensities_sparse.T
     graph =  nx.from_scipy_sparse_array(intensities_sparse)
     # Layout
