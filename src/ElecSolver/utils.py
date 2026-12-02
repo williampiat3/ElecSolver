@@ -1,5 +1,5 @@
 import numpy as np
-from scipy.sparse import coo_matrix
+from scipy.sparse import coo_array
 from scipy.sparse.csgraph import connected_components
 from collections import namedtuple
 
@@ -14,12 +14,12 @@ def parallel_sum(*impedences):
 
     Parameters
     ----------
-    *impedences : scipy.sparse.coo_matrix
+    *impedences : scipy.sparse.coo_array
         Sparse impedance matrices to combine.
 
     Returns
     -------
-    scipy.sparse.coo_matrix
+    scipy.sparse.coo_array
         Resulting impedance matrix.
     """
     coords_tot = np.concatenate([impedence.coords for impedence in impedences],axis=1)
@@ -53,7 +53,7 @@ def parallel_sum(*impedences):
 
     indexed_data = np.zeros(impedences[0].shape[0]**2,dtype=complex)
     indexed_data[new_coords[0]*impedences[0].shape[0]+new_coords[1]]=new_data
-    return coo_matrix((new_data,(new_coords[0],new_coords[1])))
+    return coo_array((new_data,(new_coords[0],new_coords[1])))
 
 
 def serie_sum(*impedences):
@@ -61,12 +61,12 @@ def serie_sum(*impedences):
 
     Parameters
     ----------
-    *impedences : scipy.sparse.coo_matrix
+    *impedences : scipy.sparse.coo_array
         Sparse impedance matrices to combine.
 
     Returns
     -------
-    scipy.sparse.coo_matrix
+    scipy.sparse.coo_array
         Resulting impedance matrix.
     """
     return sum(impedences).tocoo()
@@ -81,24 +81,24 @@ def cast_complex_system_in_real_system(sys,b):
 
     Parameters
     ----------
-    sys : scipy.sparse.coo_matrix, shape (n, n)
+    sys : scipy.sparse.coo_array, shape (n, n)
         System matrix with complex data.
     b : numpy.ndarray, shape (n,)
         Right-hand side with real or complex values.
 
     Returns
     -------
-    sys_comp : scipy.sparse.coo_matrix, shape (2n, 2n)
+    sys_comp : scipy.sparse.coo_array, shape (2n, 2n)
         Real system equivalent to the complex system.
     new_b : numpy.ndarray, shape (2n,)
         Real right-hand side equivalent to the complex right-hand side.
     """
-    coords = np.stack((sys.row,sys.col),axis=0)
+    coords = np.stack((sys.coords),axis=0)
     data = np.array(sys.data,dtype=complex)
     b= b.astype(complex)
     new_coords = np.concatenate((coords,coords+[[0],[sys.shape[0]]],coords+[[sys.shape[0]],[0]],coords+[[sys.shape[0]],[sys.shape[0]]]),axis=1)
     new_data = np.concatenate((data.real,-data.imag,data.imag,data.real),axis=0)
-    sys_comp = coo_matrix((new_data,(new_coords[0],new_coords[1])))
+    sys_comp = coo_array((new_data,(new_coords[0],new_coords[1])))
     new_b = np.concatenate((b.real,b.imag),axis=0)
     return sys_comp,new_b
 
@@ -111,22 +111,22 @@ def constant_block_diag(A,repetitions):
 
     Parameters
     ----------
-    A : scipy.sparse.coo_matrix, shape (n, n)
+    A : scipy.sparse.coo_array, shape (n, n)
         Block to repeat along the diagonal.
     repetitions : int
         Number of repetitions.
 
     Returns
     -------
-    scipy.sparse.coo_matrix, shape (repetitions * n, repetitions * n)
+    scipy.sparse.coo_array, shape (repetitions * n, repetitions * n)
         Block-diagonal sparse matrix.
     """
     size = A.shape[0]
     indexes = A.data.shape[0]
-    rows = np.tile(A.row,(repetitions,))+size*np.repeat(np.arange(0,repetitions,dtype=int),indexes)
-    cols = np.tile(A.col,(repetitions,))+size*np.repeat(np.arange(0,repetitions,dtype=int),indexes)
+    rows = np.tile(A.coords[0],(repetitions,))+size*np.repeat(np.arange(0,repetitions,dtype=int),indexes)
+    cols = np.tile(A.coords[1],(repetitions,))+size*np.repeat(np.arange(0,repetitions,dtype=int),indexes)
     data = np.tile(A.data,(repetitions,))
-    return coo_matrix((data,(rows,cols)),shape=(repetitions*size,repetitions*size))
+    return coo_array((data,(rows,cols)),shape=(repetitions*size,repetitions*size))
 
 def get_roots(all_coords, number_of_nodes=None):
     """Find the root of each node in a graph.
@@ -146,7 +146,7 @@ def get_roots(all_coords, number_of_nodes=None):
     if number_of_nodes is None:
         number_of_nodes = int(np.max(all_coords))+1
     number_of_edges = all_coords.shape[1]
-    graph = coo_matrix((np.ones(number_of_edges,dtype=np.int8),(all_coords[0],all_coords[1])),
+    graph = coo_array((np.ones(number_of_edges,dtype=np.int8),(all_coords[0],all_coords[1])),
                        shape=(number_of_nodes,number_of_nodes))
     _, labels = connected_components(graph,directed=False)
     # Labels are assigned in node order, so the first occurrence is the lowest index.
@@ -186,9 +186,9 @@ def build_big_temporal_system(S1,S2,dt,rhs,sol,nb_timesteps):
 
     Parameters
     ----------
-    S1 : scipy.sparse.coo_matrix, shape (n, n)
+    S1 : scipy.sparse.coo_array, shape (n, n)
         Real part of the temporal system.
-    S2 : scipy.sparse.coo_matrix, shape (n, n)
+    S2 : scipy.sparse.coo_array, shape (n, n)
         Derivative part of the temporal system.
     dt : float
         Simulation time step.
@@ -201,14 +201,14 @@ def build_big_temporal_system(S1,S2,dt,rhs,sol,nb_timesteps):
 
     Returns
     -------
-    S : scipy.sparse.coo_matrix, shape (nb_timesteps * n, nb_timesteps * n)
+    S : scipy.sparse.coo_array, shape (nb_timesteps * n, nb_timesteps * n)
         Left-hand side of the expanded temporal system.
     RHS : numpy.ndarray, shape (nb_timesteps * n,)
         Right-hand side of the expanded temporal system.
     """
     A = constant_block_diag((S2+dt*S1).tocoo(),nb_timesteps)
     B = constant_block_diag(-S2,nb_timesteps-1)
-    B = coo_matrix((B.data,(B.row+S1.shape[0],B.col)),shape=A.shape)
+    B = coo_array((B.data,(B.coords[0]+S1.shape[0],B.coords[1])),shape=A.shape)
     S = A+B
     RHS = np.concatenate([rhs*dt+S2@sol]+[rhs*dt]*(nb_timesteps-1),axis=0)
     return S,RHS
