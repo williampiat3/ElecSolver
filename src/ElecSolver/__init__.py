@@ -1,4 +1,4 @@
-__version__ = "2.2.1"
+__version__ = "2.2.2"
 
 from .FrequencySystemBuilder import FrequencySystemBuilder
 from .TemporalSystemBuilder import TemporalSystemBuilder
